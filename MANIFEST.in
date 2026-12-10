@@ -1,0 +1,10 @@
+include README.md LICENSE CHANGELOG.md SECURITY.md CONTRIBUTING.md
+include 使用说明书.md 说明书.html 先看这里.txt
+include *.cmd
+recursive-include config *.toml
+recursive-include docs *.md
+recursive-include examples *.json
+recursive-include deploy *.service *.nft
+recursive-include scripts *.py *.ps1
+recursive-include tests *.py
+recursive-include .github *.yml

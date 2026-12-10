@@ -1,0 +1,84 @@
+# Fragment only: replace the [[targets]] entries in a COPY of example.toml.
+# This file is deliberately not a complete/runnable site configuration.
+# The HTTPS paths below belong to a custom integration gateway, NOT native robot APIs.
+
+[[targets]]
+asset_id = "kawasaki-cell-01"
+brand = "kawasaki"
+driver = "https_gateway"
+url = "https://stop-gateway.example.invalid/v1/stop"
+token_env = "ARMGUARD_GATEWAY_TOKEN"
+timeout = 2.0
+# ca_file = "../secrets/site-ca.pem"
+
+[[targets]]
+asset_id = "fanuc-cell-01"
+brand = "fanuc"
+driver = "https_gateway"
+url = "https://stop-gateway.example.invalid/v1/stop"
+token_env = "ARMGUARD_GATEWAY_TOKEN"
+timeout = 2.0
+
+[[targets]]
+asset_id = "abb-cell-01"
+brand = "abb"
+driver = "https_gateway"
+url = "https://stop-gateway.example.invalid/v1/stop"
+token_env = "ARMGUARD_GATEWAY_TOKEN"
+timeout = 2.0
+
+[[targets]]
+asset_id = "yaskawa-cell-01"
+brand = "yaskawa"
+driver = "https_gateway"
+url = "https://stop-gateway.example.invalid/v1/stop"
+token_env = "ARMGUARD_GATEWAY_TOKEN"
+timeout = 2.0
+
+[[targets]]
+asset_id = "kuka-cell-01"
+brand = "kuka"
+driver = "https_gateway"
+url = "https://stop-gateway.example.invalid/v1/stop"
+token_env = "ARMGUARD_GATEWAY_TOKEN"
+timeout = 2.0
+
+[[targets]]
+asset_id = "ur-cell-01"
+brand = "universal_robots"
+driver = "https_gateway"
+url = "https://stop-gateway.example.invalid/v1/stop"
+token_env = "ARMGUARD_GATEWAY_TOKEN"
+timeout = 2.0
+
+[[targets]]
+asset_id = "staubli-cell-01"
+brand = "staubli"
+driver = "https_gateway"
+url = "https://stop-gateway.example.invalid/v1/stop"
+token_env = "ARMGUARD_GATEWAY_TOKEN"
+timeout = 2.0
+
+[[targets]]
+asset_id = "melfa-cell-01"
+brand = "mitsubishi"
+driver = "https_gateway"
+url = "https://stop-gateway.example.invalid/v1/stop"
+token_env = "ARMGUARD_GATEWAY_TOKEN"
+timeout = 2.0
+
+[[targets]]
+asset_id = "epson-cell-01"
+brand = "epson"
+driver = "https_gateway"
+url = "https://stop-gateway.example.invalid/v1/stop"
+token_env = "ARMGUARD_GATEWAY_TOKEN"
+timeout = 2.0
+
+[[targets]]
+asset_id = "omron-cell-01"
+brand = "omron_adept"
+driver = "https_gateway"
+url = "https://stop-gateway.example.invalid/v1/stop"
+token_env = "ARMGUARD_GATEWAY_TOKEN"
+timeout = 2.0

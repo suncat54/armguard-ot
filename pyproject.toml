@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "armguard-ot"
+version = "0.1.0"
+description = "Authenticated OT event monitoring and latched robot stop requests"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "ArmGuard contributors"}]
+dependencies = []
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Security",
+]
+
+[project.scripts]
+armguard = "armguard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["armguard*"]

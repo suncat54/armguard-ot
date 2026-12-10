@@ -1,0 +1,23 @@
+#!/usr/sbin/nft -f
+# REVIEW BEFORE APPLYING. Dedicated routed IPv4 OT gateway only.
+# NO flush ruleset. If table exists, plan an atomic replacement with an OT engineer.
+# The OT side is selected by ot_interface, including spoofed/IPv6 packets.
+table inet armguard {
+  chain forward {
+    type filter hook forward priority 0; policy accept;
+    iifname "ot0" jump ot_guard
+    oifname "ot0" jump ot_guard
+  }
+  chain ot_guard {
+    meta nfproto ipv6 counter drop comment "IPv6 not configured"
+    ct state invalid counter drop
+    ip saddr 10.42.10.10/32 ip daddr 10.42.20.11/32 tcp dport { 443 } ct state new,established counter accept
+    ip saddr 10.42.20.11/32 ip daddr 10.42.10.10/32 tcp sport { 443 } ct state established counter accept
+    ip saddr 10.42.10.10/32 ip daddr 10.42.20.12/32 tcp dport { 443 } ct state new,established counter accept
+    ip saddr 10.42.20.12/32 ip daddr 10.42.10.10/32 tcp sport { 443 } ct state established counter accept
+    ip saddr 10.42.10.10/32 ip daddr 10.42.20.13/32 tcp dport { 443 } ct state new,established counter accept
+    ip saddr 10.42.20.13/32 ip daddr 10.42.10.10/32 tcp sport { 443 } ct state established counter accept
+    limit rate 5/second burst 10 packets log prefix "armguard-deny "
+    counter drop
+  }
+}

@@ -1,0 +1,66 @@
+# Demonstration addresses only. No universal vendor ports are assumed.
+# All paths are relative to this configuration file. Default: NO robot communication.
+[runtime]
+state_file = "../runtime/state.json"
+audit_file = "../runtime/audit.jsonl"
+event_file = "../runtime/events.jsonl"
+mock_file = "../runtime/stop-requests.jsonl"
+poll_interval = 0.1
+
+[security]
+key_env = "ARMGUARD_EVENT_KEY"
+sensor_ids = ["ot-sensor-1"]
+max_event_age = 30
+future_tolerance = 3
+
+[detection]
+heartbeat_timeout = 5
+startup_grace = 5
+retry_interval = 1
+# Suricata severity: 1 is highest, 3 is lowest.
+ids_max_severity = 2
+auth_threshold = 3
+scan_threshold = 10
+window_seconds = 10
+
+[network]
+ot_interface = "ot0"
+protected_networks = ["10.42.20.0/24"]
+
+[[network.allowed_flows]]
+source = "10.42.10.10/32"
+destination = "10.42.20.11/32"
+protocol = "tcp"
+ports = [443]
+
+[[network.allowed_flows]]
+source = "10.42.10.10/32"
+destination = "10.42.20.12/32"
+protocol = "tcp"
+ports = [443]
+
+[[network.allowed_flows]]
+source = "10.42.10.10/32"
+destination = "10.42.20.13/32"
+protocol = "tcp"
+ports = [443]
+
+[[targets]]
+asset_id = "kawasaki-cell-01"
+brand = "kawasaki"
+driver = "mock"
+
+[[targets]]
+asset_id = "fanuc-cell-01"
+brand = "fanuc"
+driver = "mock"
+
+[[targets]]
+asset_id = "abb-cell-01"
+brand = "abb"
+driver = "mock"
+
+# Optional, reviewed file baseline. Generate: python -m armguard hash PATH
+# [[integrity]]
+# path = "/opt/robot/cell-program.txt"
+# sha256 = "REPLACE_WITH_REVIEWED_SHA256"

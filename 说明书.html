@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机械臂防恶意入侵 · 使用说明书</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:#203247;background:#f2f5f8;line-height:1.8}
+*{box-sizing:border-box}body{margin:0}a{color:#006b75;text-underline-offset:3px}header{background:#112b3c;color:#f3fcff;padding:50px max(6vw,24px)}
+header h1{font-size:clamp(26px,4vw,42px);margin:8px 0 16px}header p{max-width:900px;margin:0;color:#c2d6e2}.badge{display:inline-block;color:#8fe5db;font-size:13px;letter-spacing:2px}
+.shell{display:grid;grid-template-columns:210px minmax(0,1fr);max-width:1320px;margin:auto;gap:32px;padding:32px 24px}nav{position:sticky;top:24px;align-self:start}nav a{display:block;padding:7px 14px;text-decoration:none;border-left:2px solid #cad6e0}nav a:hover{background:#e2edef;border-color:#008c87}
+main{min-width:0}section{background:white;border:1px solid #dce4eb;border-radius:12px;padding:30px;margin-bottom:28px;scroll-margin-top:20px}.eyebrow{color:#00766d;font-weight:700;font-size:13px;letter-spacing:1px}h2{font-size:25px;line-height:1.5;margin:14px 0 24px}h3{font-size:20px;margin:30px 0 12px}h4{font-size:17px}p{margin:12px 0}strong{color:#153e58}code{font-family:Consolas,monospace;font-size:.9em;background:#edf3f5;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}pre{background:#122e3e;color:#dceef4;padding:20px;border-radius:8px;overflow:auto;line-height:1.7}pre code{background:none;color:inherit;padding:0;white-space:pre;overflow-wrap:normal}.table-wrap{overflow:auto;margin:18px 0}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #dbe5eb;padding:10px 12px;text-align:left;vertical-align:top}th{background:#edf4f6;font-weight:650}tr:nth-child(even) td{background:#fafcfd}.architecture{background:#e5f4f1;border-left:4px solid #008b7c;padding:18px;margin:18px 0}li{margin:6px 0}footer{text-align:center;padding:24px;color:#657988;font-size:13px}
+@media(max-width:800px){.shell{display:block;padding:16px}nav{position:static;display:flex;flex-wrap:wrap;margin:0 0 18px;gap:4px}nav a{border:1px solid #d1dfe4;border-radius:5px;font-size:13px;padding:5px 9px}section{padding:20px}header{padding:28px 22px}}
+@media print{body{background:white;font-size:10pt}header{background:white;color:#123;padding:12px}header p{color:#345}nav{display:none}.shell{display:block;padding:0}section{border:0;border-radius:0;padding:0;break-before:page}pre{background:#f5f5f5;color:#111;white-space:pre-wrap}pre code{white-space:pre-wrap}a{color:inherit}h2,h3{break-after:avoid}tr{break-inside:avoid}footer{display:none}}
+</style></head><body><header><span class="badge">ARMGUARD OT / 0.1.0</span>
+<h1>机械臂防恶意入侵</h1><p>离线使用说明书 · 默认模拟 · 网络白名单、可信事件监测与锁定停止请求。真实设备接入需厂商支持的接口、安全控制系统和现场验证。</p></header>
+<div class="shell"><nav><a href="#overview">项目概览</a><a href="#manual">使用说明</a><a href="#brands">多品牌接入</a><a href="#gateway">网关接口</a><a href="#deploy">部署与隔离</a><a href="#threats">威胁与限制</a><a href="#acceptance">现场验收</a><a href="#checks">本地验证记录</a><a href="#publish">GitHub 发布</a><a href="#references">参考资料</a></nav><main><section id="overview"><div class="eyebrow">项目概览</div><h2>机械臂防恶意入侵 · ArmGuard OT</h2>
+<p>面向工业机器人工作站的网络白名单、可信事件监测和锁定停机请求项目。使用 Python 3.11+ 标准库，运行不需要第三方 Python 依赖，支持 Windows / Linux。默认配置只运行模拟设备。</p>
+<p><strong>这是可运行的防御监测与集成项目，版本为 0.1.0；不是经过功能安全认证的机器人安全控制器。它不能保证阻止所有入侵，也不能保证机器人在任意攻击下立即停止。</strong></p>
+<p>川崎、发那科、ABB 等品牌通过统一 HTTPS 网关接口集成。仓库包含 10 个品牌的配置模板和接入说明，<strong>未包含经过实机验证的厂商原生停机驱动</strong>。真实项目须由设备厂商/集成商将网关接到控制器支持的停止接口，并使用独立的安全 PLC / 安全控制器处理网络中断、进程死亡和安全停止。</p>
+<h3>快速开始</h3>
+<p>在项目目录打开 PowerShell 或终端，执行：</p>
+<pre><code>python --version
+python -m armguard validate
+python -m armguard demo
+python -m unittest discover -s tests -v</code></pre>
+<p>演示不需要密钥、管理员权限、联网或真实设备。它验证白名单连接放行、未授权连接锁定、川崎/发那科/ABB 三个模拟目标的停止请求确认，以及重启保留锁定。日志保存在 <code>runtime/demo-*</code>。Windows 也可双击 <code>运行模拟演示.cmd</code>。</p>
+<p>详细操作见 <a href="#manual">使用说明书</a>；直接用浏览器打开 <a href="说明书.html">离线说明书</a>。</p>
+<h3>已实现</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>能力</th>
+<th>当前实现</th>
+</tr></thead><tbody>
+<tr><td>网络访问控制</td><td>根据配置生成 Linux nftables 转发白名单，需现场审核并手动部署</td></tr>
+<tr><td>未授权连接检测</td><td>校验源 IP、目的 IP、协议和目的端口；监测受保护网段进出连接</td></tr>
+<tr><td>威胁事件</td><td>IDS 严重告警、认证失败突发、端口扫描、文件完整性变化</td></tr>
+<tr><td>事件认证</td><td>HMAC-SHA256、时间窗口、递增序号、跨重启重放检查</td></tr>
+<tr><td>数据源健康</td><td>每个配置的传感器必须提供可信心跳；故障或超时锁定</td></tr>
+<tr><td>Suricata 接入</td><td>本地 EVE <code>alert</code> / <code>flow</code> 转换；只有收到新鲜 <code>stats</code> 才发送健康心跳</td></tr>
+<tr><td>停止请求</td><td>模拟适配器、校验 TLS 的 HTTPS 网关适配器；拒绝重定向和环境代理</td></tr>
+<tr><td>多设备处理</td><td>各目标并发发送，请求失败分别重试，确认须匹配设备和请求编号</td></tr>
+<tr><td>持久化</td><td>原子写入锁定状态；重启不解锁；状态损坏锁定并尽力保留副本</td></tr>
+<tr><td>人工恢复</td><td>本地显式解除软件锁定；没有机器人启动、自动复位功能</td></tr>
+<tr><td>发布准备</td><td>MIT 许可证、中文手册、测试、GitHub Actions、部署模板、安全报告说明</td></tr>
+</tbody></table></div>
+<p>未签名、错误签名、过期和重放事件被拒绝，不刷新健康心跳。不会仅因单条外部伪造告警直接停机，避免引入简单的伪造告警停线入口；如果正常数据被阻断，心跳超时仍会触发锁定。拥有事件签名密钥的可信数据源可以触发全工作站停止请求，因此必须保护它。</p>
+<h3>多品牌接入状态</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>品牌</th>
+<th>配置标识</th>
+<th>本版本接入方式</th>
+<th>验证状态</th>
+</tr></thead><tbody>
+<tr><td>川崎 Kawasaki</td><td><code>kawasaki</code></td><td>现场停止网关</td><td>模拟通过，实机未验证</td></tr>
+<tr><td>发那科 FANUC</td><td><code>fanuc</code></td><td>现场停止网关</td><td>模拟通过，实机未验证</td></tr>
+<tr><td>ABB</td><td><code>abb</code></td><td>现场停止网关</td><td>模拟通过，实机未验证</td></tr>
+<tr><td>安川 Yaskawa</td><td><code>yaskawa</code></td><td>现场停止网关模板</td><td>实机未验证</td></tr>
+<tr><td>库卡 KUKA</td><td><code>kuka</code></td><td>现场停止网关模板</td><td>实机未验证</td></tr>
+<tr><td>优傲 Universal Robots</td><td><code>universal_robots</code></td><td>现场停止网关模板</td><td>实机未验证</td></tr>
+<tr><td>史陶比尔 Stäubli</td><td><code>staubli</code></td><td>现场停止网关模板</td><td>实机未验证</td></tr>
+<tr><td>三菱 Mitsubishi MELFA</td><td><code>mitsubishi</code></td><td>现场停止网关模板</td><td>实机未验证</td></tr>
+<tr><td>爱普生 Epson</td><td><code>epson</code></td><td>现场停止网关模板</td><td>实机未验证</td></tr>
+<tr><td>欧姆龙 Omron / Adept</td><td><code>omron_adept</code></td><td>现场停止网关模板</td><td>实机未验证</td></tr>
+<tr><td>其他品牌及国产机器人</td><td>自定义标识</td><td>遵循相同网关约定新增目标</td><td>需逐型号验证</td></tr>
+</tbody></table></div>
+<p>品牌名称是资产元数据，不会自动发现设备、选择端口或推断停止指令。没有“所有型号通用且已认证”的网络急停指令。</p>
+<h3>工作原理</h3>
+<div class="architecture">网络网关拦截 → 可信事件监测 → 锁定与审计 → 现场停止网关 → 安全控制器与物理反馈</div>
+<p>监测器运行在管理区或隔离的工业计算机；网络白名单实际执行在机器人流量必经的网关/工业防火墙。仅把此项目放在普通电脑上运行，不能拦截其他设备的流量。</p>
+<h3>文档与目录</h3>
+<ul>
+<li><a href="#manual">使用说明书</a>：安装、运行、事件格式、参数、恢复。</li>
+<li><a href="#brands">多品牌接入</a>：各品牌的集成边界和实际接线要求。</li>
+<li><a href="#gateway">网关接口</a>：请求、确认、鉴权、幂等和失联处理。</li>
+<li><a href="#deploy">部署与网络隔离</a>：网关策略、Linux 服务、Windows 运行。</li>
+<li><a href="#threats">威胁模型与限制</a>：能防护什么、不能保证什么。</li>
+<li><a href="#acceptance">现场验收</a>：实机上线前的验证记录。</li>
+<li><a href="#publish">GitHub 发布指南</a>：本地检查、建仓库、上传和发布。</li>
+<li><a href="#references">官方参考资料</a>：OT 安全、EVE 格式和停止功能边界的官方资料。</li>
+<li><code>armguard/</code>：可直接运行的源代码。</li>
+<li><code>config/</code>：模拟配置和品牌网关片段。</li>
+<li><code>examples/</code>：归一化事件示例。</li>
+<li><code>tests/</code>：使用标准库 unittest 的测试。</li>
+<li><code>deploy/</code>：服务和防火墙参考文件。</li>
+</ul>
+<h3>可选安装</h3>
+<p>从源码运行无需安装。需要命令行入口时：</p>
+<pre><code>python -m pip install .
+armguard --help</code></pre>
+<p>构建安装包需要 pip / setuptools，可能需要访问包源；项目运行时没有第三方依赖。安装后在工作目录使用 <code>--config</code> 指定已有配置，<code>demo --project-root</code> 指向本项目目录；演示配置随源码交付，不打包进 Python wheel。</p>
+<h3>许可与贡献</h3>
+<p>采用 <a href="LICENSE">MIT License</a>。贡献方式见 <a href="CONTRIBUTING.md">CONTRIBUTING.md</a>，安全问题见 <a href="SECURITY.md">SECURITY.md</a>。当前所有实机与功能安全验证均待现场完成；请不要将演示结果表述为机器人安全认证。</p></section>
+<section id="manual"><div class="eyebrow">使用说明</div><h2>机械臂防恶意入侵使用说明书</h2>
+<p>版本：0.1.0。适用于本项目源代码、模拟演示和现场网关集成。</p>
+<h3>1. 先理解部署边界</h3>
+<p>本项目把防护拆为三条实际链路：网络白名单在工业网关拦截不允许的通信；可信传感器向监测器报告事件；监测器触发锁定并向现场停止网关发出请求。机器人最终停止取决于控制器、安全 PLC、驱动、安全回路和现场工况。</p>
+<p><strong>默认全部是模拟目标。模拟日志中的 <code>accepted</code> 或 <code>stop_request_acknowledged</code> 不能证明真实机械臂已停止。软件不会发送开机、启动、回零或自动复位命令。</strong></p>
+<p>请先在隔离实验网验证，再由设备厂商和集成商按型号完成停机回路与停止距离验证。</p>
+<h3>2. 环境要求</h3>
+<ul>
+<li>Python 3.11 或更新版本；建议 3.12+。不需要第三方 Python 运行依赖。</li>
+<li>Windows 可运行监测和模拟；Linux 可运行监测并承担受支持拓扑中的 nftables 网关。</li>
+<li>系统时钟保持同步；事件新鲜度使用 UTC Unix 时间，心跳超时使用单调时钟。</li>
+<li>运行账户对配置和程序只读，对事件/状态/审计目录按职责分配最小权限。</li>
+<li>生产环境需有独立安全 PLC / 网关看门狗和物理急停回路。</li>
+</ul>
+<h3>3. 最快看到效果</h3>
+<p>在 Windows PowerShell 执行：</p>
+<pre><code>Set-Location -LiteralPath &#x27;C:\Users\Administrator\Desktop\机械臂防恶意入侵&#x27;
+python -m armguard validate
+python -m armguard demo
+python -m unittest discover -s tests -v</code></pre>
+<p>每次演示创建新的 <code>runtime/demo-日期-随机串/</code>，不使用现场配置、不需要密钥、不访问机器人。应看到四步成功信息：模拟目标、正常流量、异常锁定和重启保留锁定。</p>
+<p>演示结果包含 <code>state.json</code>、<code>audit.jsonl</code>、<code>events.jsonl</code>、<code>stop-requests.jsonl</code> 和生成的 <code>gateway.nft</code>。项目运行目录默认被 Git 忽略。</p>
+<h3>4. 配置一个独立的实验实例</h3>
+<pre><code>Copy-Item -LiteralPath &#x27;config/example.toml&#x27; -Destination &#x27;config/site.toml&#x27;
+New-Item -ItemType Directory -Path &#x27;secrets&#x27; -Force | Out-Null
+python -m armguard keygen | Set-Content -LiteralPath &#x27;secrets/event.key&#x27; -Encoding ascii
+$env:ARMGUARD_EVENT_KEY = (Get-Content -LiteralPath &#x27;secrets/event.key&#x27; -Raw).Trim()
+python -m armguard --config config/site.toml validate
+python -m armguard --config config/site.toml init
+python -m armguard --config config/site.toml status</code></pre>
+<p><code>keygen</code> 会生成随机密钥；请保护 <code>secrets/event.key</code>，不要上传到 GitHub。这里只演示本地文件保存方式，生产环境应使用受限账户的机密注入机制。</p>
+<p>首次 <code>init</code> 会保存 <code>INITIAL_STARTUP_REVIEW_REQUIRED</code> 锁定，但不发出停止请求。丢失状态文件也会重新进入该锁定，避免启动时直接放行。</p>
+<p>确认仍为模拟目标、现场无风险、配置已审核之后，可执行：</p>
+<pre><code>python -m armguard --config config/site.toml reset-latch --confirm LOCAL_INSPECTION_COMPLETE</code></pre>
+<p>这句确认仅表示操作者声明检查完成，程序不能验证实际物理检查。它只清除软件锁定，不会复位或启动设备。</p>
+<h3>5. 启动与提交事件</h3>
+<p>为便于实验，在第一个终端中启动监测：</p>
+<pre><code>$env:ARMGUARD_EVENT_KEY = (Get-Content -LiteralPath &#x27;secrets/event.key&#x27; -Raw).Trim()
+python -m armguard --config config/site.toml run</code></pre>
+<p>在第二个终端进入相同目录，先提交健康心跳，再提交模拟异常：</p>
+<pre><code>$env:ARMGUARD_EVENT_KEY = (Get-Content -LiteralPath &#x27;secrets/event.key&#x27; -Raw).Trim()
+python -m armguard --config config/site.toml emit --sensor ot-sensor-1 --event-file examples/heartbeat.json
+python -m armguard --config config/site.toml emit --sensor ot-sensor-1 --event-file examples/unauthorized-flow.json
+python -m armguard --config config/site.toml status</code></pre>
+<p>人工命令只是演示。现场必须由真正了解链路状态的传感器持续发送心跳；不能用一个始终报告正常的定时脚本代替采集健康检查。默认心跳超时 5 秒，因此手工操作过慢时可能先触发超时锁定，这是预期行为。</p>
+<p><code>run</code> 的控制台显示软件锁定和每个目标的请求确认状态，<code>status</code> 只读取最后落盘的状态，<strong>不代表进程仍存活或机器人已停机</strong>。</p>
+<h3>6. 事件结构</h3>
+<p><code>emit</code> 输入是归一化 JSON，程序自动增加签名信封。支持的负载：</p>
+<div class="table-wrap"><table><thead><tr>
+<th>kind</th>
+<th>必需字段</th>
+<th>处理</th>
+</tr></thead><tbody>
+<tr><td><code>heartbeat</code></td><td><code>status</code>: <code>healthy</code> 或 <code>fault</code></td><td>正常刷新对应传感器；故障触发锁定</td></tr>
+<tr><td><code>network_connection</code></td><td><code>src_ip</code>, <code>dst_ip</code>, <code>protocol</code>, <code>dst_port</code></td><td>检查白名单；维护扫描窗口</td></tr>
+<tr><td><code>ids_alert</code></td><td><code>severity</code>: 1 / 2 / 3</td><td>默认 1、2 级触发锁定，1 最高</td></tr>
+<tr><td><code>auth_failure</code></td><td><code>src_ip</code>, <code>dst_ip</code></td><td>默认 10 秒内同一来源/目标 3 次触发</td></tr>
+<tr><td><code>integrity_alert</code></td><td>无其他必需字段</td><td>可信完整性告警立即锁定</td></tr>
+</tbody></table></div>
+<p>签名信封包含 <code>version=1</code>、<code>sensor_id</code>、<code>sequence</code>、<code>timestamp</code>、<code>data</code> 和 <code>signature</code>。签名是对去掉 <code>signature</code> 后按键排序、ASCII JSON、紧凑分隔符编码后的 HMAC-SHA256，详见 <code>armguard/events.py</code>。</p>
+<ul>
+<li>每行上限 65536 字节；重复 JSON 键和非有限数值被拒绝。</li>
+<li>时间默认允许过去 30 秒、未来 3 秒；采用 Unix 时间秒。</li>
+<li>每个传感器的序号严格递增，持久化保存；解除锁定也不清零。</li>
+<li><code>events.jsonl.producer.json</code> 保存本地生产者序号，不要单独删除，否则新事件可能因序号倒退被拒绝。</li>
+<li>仅 <code>healthy</code> 心跳会刷新健康状态；普通流量不能替代心跳。</li>
+<li>无效事件不立即触发停机，但会被审计和拒绝；阻断有效数据将由心跳超时处理。</li>
+</ul>
+<p>一个归一化连接事件表示<strong>发起连接的方向</strong>，不应把响应报文反向重复上报，否则可能产生白名单误报。只接入对该机器人工作站相关的 IDS 告警，避免其他工作站的告警导致无关停线。</p>
+<h3>7. 关键配置</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>参数</th>
+<th>默认值</th>
+<th>含义</th>
+</tr></thead><tbody>
+<tr><td><code>runtime.poll_interval</code></td><td>0.1 秒</td><td>空闲轮询间隔，不是响应时间保证</td></tr>
+<tr><td><code>security.sensor_ids</code></td><td><code>ot-sensor-1</code></td><td>所有列出的传感器都必须提供健康心跳</td></tr>
+<tr><td><code>security.max_event_age</code></td><td>30 秒</td><td>允许的事件最大年龄</td></tr>
+<tr><td><code>detection.startup_grace</code></td><td>5 秒</td><td>监测启动后等待首个心跳的时间</td></tr>
+<tr><td><code>detection.heartbeat_timeout</code></td><td>5 秒</td><td>已收到过心跳后允许的最大间隔</td></tr>
+<tr><td><code>detection.retry_interval</code></td><td>1 秒</td><td>失败结果返回后的下一次尝试间隔</td></tr>
+<tr><td><code>detection.ids_max_severity</code></td><td>2</td><td>触发锁定的 IDS 严重度上限，数值越小越严重</td></tr>
+<tr><td><code>detection.auth_threshold</code></td><td>3</td><td>时间窗口内同源/同目标认证失败次数</td></tr>
+<tr><td><code>detection.scan_threshold</code></td><td>10</td><td>同源访问不同目标/端口组合数量</td></tr>
+<tr><td><code>detection.window_seconds</code></td><td>10 秒</td><td>认证/扫描统计窗口</td></tr>
+<tr><td><code>network.protected_networks</code></td><td><code>10.42.20.0/24</code></td><td>IPv4 受保护网段</td></tr>
+<tr><td><code>network.ot_interface</code></td><td><code>ot0</code></td><td>Linux 网关 OT 侧接口名</td></tr>
+<tr><td><code>targets[].timeout</code></td><td>2 秒</td><td>单次 HTTPS 套接字超时，非全链路时间上限</td></tr>
+</tbody></table></div>
+<p>示例中的 <code>443</code> 只是演示服务端口，不代表任何品牌机械臂的官方控制端口。应按现场手册、实测业务和集成协议配置。配置未知字段会报错，减少拼写错误被静默忽略的风险。修改配置后重启会触发 <code>CONFIG_CHANGED</code> 锁定；需重新检查。</p>
+<p>可选文件基线：</p>
+<pre><code>python -m armguard hash &#x27;C:\approved\robot-program.txt&#x27;</code></pre>
+<p>把人工核准的摘要加入配置的 <code>[[integrity]]</code>，路径和 <code>sha256</code> 均必须真实存在。每秒检查一次，仅适用于本机可读的指定文件；不会自动读取机械臂控制器内部程序。不要对频繁变化的大文件设置基线，以免误停或拖慢监测。</p>
+<h3>8. 接入 Suricata</h3>
+<p>先在现场测试网正确部署 Suricata，EVE 至少输出 <code>alert</code>、<code>flow</code>、<code>stats</code>，并启用定期 stats。只给桥接进程读取 EVE、写入 ArmGuard 事件目录的权限。然后运行：</p>
+<pre><code>python -m armguard --config config/site.toml suricata --input &#x27;C:\ids\eve.json&#x27; --sensor ot-sensor-1 --upstream-timeout 20</code></pre>
+<p>Linux 示例将输入改成 <code>/var/log/suricata/eve.json</code>。桥接器从文件开头读：旧攻击告警/流量、轮换、截断、损坏数据、增量丢包计数都会保守报故障。实验前应准备新的 EVE 文件，生产轮换需与维护窗口协调。</p>
+<p>桥接器只在收到新鲜、带时区的 <code>stats</code> 记录后提供健康心跳；stats 超时、文件错误等会报告 <code>fault</code>。<code>stats.uptime</code> 为必需字段，<code>stats.capture.kernel_drops</code> 可用于发现新增内核丢包。<strong>新鲜 stats 仍不证明交换机镜像链路、所有接口和 IDS 规则都正常</strong>；应由独立链路监控补足。</p>
+<p>Suricata <code>flow</code> 可能在流结束/超时后才输出，不适合承担“首包立即发现”的时间保证。及时拦截依靠已经部署的防火墙白名单；快速威胁检测需实际验证 IDS 告警规则和采集延迟。</p>
+<h3>9. 停止后的恢复</h3>
+<ol>
+<li>使用独立状态反馈确认机械臂和危险附属设备实际停止，并按现场流程隔离工位。</li>
+<li>保存 <code>audit.jsonl</code>、<code>state.json</code>、IDS 日志、网关日志和安全控制器事件。</li>
+<li>处理攻击原因、访问规则、受影响账户、采集链路或设备故障。</li>
+<li>停止监测服务。运行中的监测器持有状态锁，另一进程不能解除锁定。</li>
+<li>现场授权人员检查后执行 <code>reset-latch --confirm LOCAL_INSPECTION_COMPLETE</code>。</li>
+<li>先恢复可信传感器，再重启监测；验证健康和全部配置。</li>
+<li>机器人复位和重新启动由现场人员依照厂商流程执行。</li>
+</ol>
+<p>网关本身也应锁定，软件解锁不会自动解除网关锁定。禁止用删除状态文件或审计日志的方式“恢复生产”。如状态损坏，先保留 <code>.corrupt-*</code> 副本，再调查存储和权限。</p>
+<h3>10. 日志与常见现象</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>现象 / reason</th>
+<th>原因和处理</th>
+</tr></thead><tbody>
+<tr><td><code>INITIAL_STARTUP_REVIEW_REQUIRED</code></td><td>首次启动或状态缺失；完成现场检查</td></tr>
+<tr><td><code>CONFIG_CHANGED</code></td><td>配置文件摘要变化；复核配置再解锁</td></tr>
+<tr><td><code>SENSOR_STARTUP_TIMEOUT</code></td><td>缺少某个配置传感器的首个健康心跳</td></tr>
+<tr><td><code>SENSOR_HEARTBEAT_LOST</code></td><td>心跳中断；检查采集、签名、时钟和序号</td></tr>
+<tr><td><code>UNAUTHORIZED_FLOW</code></td><td>与受保护网段有关的连接不在白名单</td></tr>
+<tr><td><code>AUTH_FAILURE_BURST</code> / <code>PORT_SCAN</code></td><td>达到窗口阈值；核对恶意活动和正常运维行为</td></tr>
+<tr><td><code>STATE_CORRUPT</code> / <code>STATE_UNAVAILABLE</code></td><td>状态损坏或无法写入；查磁盘和权限</td></tr>
+<tr><td><code>AUDIT_UNAVAILABLE</code></td><td>无法写入审计；检查空间和 ACL</td></tr>
+<tr><td><code>stop_request_failed</code></td><td>网关通信或确认失败；按资产独立重试</td></tr>
+<tr><td><code>stop_request_acknowledged</code></td><td>网关接受请求；还需物理反馈确认停稳</td></tr>
+<tr><td><code>Another process holds this state or journal lock</code></td><td>相同状态被占用；停止重复实例后操作</td></tr>
+<tr><td><code>ARMGUARD_EVENT_KEY must contain 32..64 random bytes encoded as hex</code></td><td>未设置或格式错误；加载同一安全保存的密钥</td></tr>
+</tbody></table></div>
+<p>如果被强制结束、断电、操作系统失控或网络隔离，Python 进程无法继续发出停止请求。该故障必须由现场独立看门狗/安全系统承担，不能依赖服务自动重启来实现安全功能。</p>
+<h3>11. 发布和验证资料</h3>
+<p>发布操作见 <a href="#publish">GitHub发布指南</a>。本地实际测试范围见 <a href="#checks">验证记录</a>。多品牌与功能安全验收见 <a href="#acceptance">现场验收</a>。</p></section>
+<section id="brands"><div class="eyebrow">多品牌接入</div><h2>多品牌机械臂接入</h2>
+<p>本版本提供统一检测逻辑、停止请求接口和品牌资产模板。品牌不是驱动选择器；<code>brand</code> 仅标识资产。所有真实目标当前均通过自建、经过现场验收的 <code>https_gateway</code> 接入。</p>
+<h3>品牌覆盖与现场核对</h3>
+<p>下表列出常见厂商及现场必须核对的事项，不承诺特定型号、固件、选件或安全功能可用。请以现场型号的正式安全手册和厂商回复为准。</p>
+<div class="table-wrap"><table><thead><tr>
+<th>品牌</th>
+<th>本项目配置标识</th>
+<th>集成时需要由厂商/集成商确认</th>
+<th>当前状态</th>
+</tr></thead><tbody>
+<tr><td>川崎 Kawasaki</td><td><code>kawasaki</code></td><td>控制器版本、外部停止输入、安全 I/O 和复位联锁</td><td>前三者之一的模拟目标；未实机验证</td></tr>
+<tr><td>发那科 FANUC</td><td><code>fanuc</code></td><td>控制器与安全选件、外部停止功能、网络控制与安全功能边界</td><td>模拟目标；未实机验证</td></tr>
+<tr><td>ABB</td><td><code>abb</code></td><td>控制器版本、支持的停止功能、安全配置与硬件回路</td><td>模拟目标；未实机验证</td></tr>
+<tr><td>安川 Yaskawa</td><td><code>yaskawa</code></td><td>控制器版本、外部保持/停止、安全回路与重启条件</td><td>只有网关配置模板</td></tr>
+<tr><td>库卡 KUKA</td><td><code>kuka</code></td><td>控制器版本、安全接口、安全总线或硬接线的具体配置</td><td>只有网关配置模板</td></tr>
+<tr><td>优傲 Universal Robots</td><td><code>universal_robots</code></td><td>机器人系列、控制软件、安全停止接口和远程权限</td><td>只有网关配置模板</td></tr>
+<tr><td>史陶比尔 Stäubli</td><td><code>staubli</code></td><td>控制器系列、停止类别、安全接口和复位联锁</td><td>只有网关配置模板</td></tr>
+<tr><td>三菱 Mitsubishi MELFA</td><td><code>mitsubishi</code></td><td>控制器系列、外部停止输入、安全选件及负载状态</td><td>只有网关配置模板</td></tr>
+<tr><td>爱普生 Epson</td><td><code>epson</code></td><td>控制器系列、安全 I/O、附属轴和末端工具停止行为</td><td>只有网关配置模板</td></tr>
+<tr><td>欧姆龙 Omron / Adept</td><td><code>omron_adept</code></td><td>控制器/机器人系列、安全链路和系统级联锁</td><td>只有网关配置模板</td></tr>
+<tr><td>国产及其他品牌</td><td>自定义合法标识</td><td>所有同类条件，并完成协议和停止回路验证</td><td>可按网关约定扩展</td></tr>
+</tbody></table></div>
+<p>“覆盖”在这里指配置与集成架构可扩展，<strong>不表示开箱即用地控制这些品牌，更不表示市场全部型号已验证</strong>。同一厂商不同控制器、软件和安全选件之间也不能互换停机配置。</p>
+<h3>推荐接入结构</h3>
+<ol>
+<li>ArmGuard 发送经过 TLS 和访问令牌保护的停止请求。</li>
+<li>现场网关校验目标编号、请求编号、权限和格式，并持久化停止锁定。</li>
+<li>网关驱动经厂商认可的控制接口，或向经过设计验证的安全系统发出停止需求。</li>
+<li>由安全 PLC / 安全控制器处理安全回路、停止类别、轴制动、末端工具和反馈。</li>
+<li>独立看门狗检测主机、链路和采集故障，并在风险评估规定的时间内进入安全状态。</li>
+</ol>
+<p>网关普通 HTTP 服务、Python 脚本和普通继电器不能因为连接了机器人就成为安全认证部件。安全功能是否成立取决于完整链路的设计、认证和验证。不要把普通控制停止、伺服断使能和安全停止混用。</p>
+<h3>配置方式</h3>
+<p>将 <code>config/example.toml</code> 复制为 <code>config/site.toml</code>，保留并调整网络、监测、路径设置，用 <code>config/gateway-targets.example.toml</code> 中需要的目标替换 <code>[[targets]]</code>。后者只是配置片段，不能单独运行。</p>
+<pre><code>[[targets]]
+asset_id = &quot;fanuc-cell-01&quot;
+brand = &quot;fanuc&quot;
+driver = &quot;https_gateway&quot;
+url = &quot;https://gateway.ot.example/v1/stop&quot;
+token_env = &quot;ARMGUARD_GATEWAY_TOKEN&quot;
+timeout = 2.0
+# ca_file = &quot;../secrets/site-ca.pem&quot;</code></pre>
+<p><code>url</code> 是<strong>现场网关</strong>地址，不是 FANUC / ABB / 川崎的通用原生 API。每台设备最多一个唯一 <code>asset_id</code>，同一工作站可有 1～32 个目标。网关必须将 <code>asset_id</code> 严格映射到审核过的物理设备，不能接受任意设备地址或通用执行指令。</p>
+<p>本版本一次高风险事件会向配置中的<strong>所有目标</strong>请求停止，适合单一工作站安全域。不同安全域请运行独立实例，使用独立状态目录、事件文件、密钥和网关权限。</p>
+<h3>新增品牌或控制器</h3>
+<p>如果已有符合接口约定的网关，只需增加目标配置。若确需厂商专用网关驱动，应由掌握正式协议和安全手册的集成商实现，并至少提供以下证据：准确型号、固件与选件；采用的正式停止接口；权限和认证；重复请求的幂等行为；失联处理；物理停止反馈；最大负载/速度下的停止时间和停止距离；现场人工复位流程。</p>
+<p>禁止在生产机器人上探测未知停止命令、猜测寄存器、绕过权限或试用未经验证的断电方法。开发环境只使用仿真器和隔离测试台。</p>
+<p>厂商资料入口仅用于查找与型号匹配的正式文档：</p>
+<ul>
+<li><a href="https://robotics.kawasaki.com/">Kawasaki Robotics</a></li>
+<li><a href="https://www.fanuc.com/">FANUC</a></li>
+<li><a href="https://new.abb.com/products/robotics">ABB Robotics</a></li>
+<li><a href="https://www.motoman.com/">Yaskawa Motoman</a></li>
+<li><a href="https://www.kuka.com/">KUKA</a></li>
+<li><a href="https://www.universal-robots.com/">Universal Robots</a></li>
+<li><a href="https://www.staubli.com/">Stäubli</a></li>
+<li><a href="https://www.mitsubishielectric.com/fa/">Mitsubishi Electric FA</a></li>
+<li><a href="https://robots.epson.com/">Epson Robots</a></li>
+<li><a href="https://automation.omron.com/">Omron Automation</a></li>
+</ul>
+<p>这些入口不是本项目已经核验的特定接口资料，也不表示任何厂商为本项目背书。</p></section>
+<section id="gateway"><div class="eyebrow">网关接口</div><h2>现场停止网关接口约定</h2>
+<p>本项目的 <code>https_gateway</code> 是普通的停止需求传输接口。网关服务与厂商控制器之间的适配、独立看门狗和真实安全执行逻辑不包含在仓库中，必须由现场系统提供。</p>
+<h3>请求</h3>
+<p>只使用配置中固定的 HTTPS URL，<code>POST</code>、<code>Content-Type: application/json</code>、<code>Authorization: Bearer &lt;现场令牌&gt;</code>。校验系统 CA 或配置的现场 CA，拒绝重定向，禁用环境 HTTP 代理，绝不设置 <code>verify=False</code>。生产证书须包含正确的主机名。</p>
+<pre><code>{
+  &quot;schema_version&quot;: 1,
+  &quot;source&quot;: &quot;armguard&quot;,
+  &quot;operation&quot;: &quot;protective_stop&quot;,
+  &quot;request_id&quot;: &quot;39ab3ded-1cc1-470c-b9dc-58bd8e76cd38&quot;,
+  &quot;asset_id&quot;: &quot;abb-cell-01&quot;,
+  &quot;reason_code&quot;: &quot;UNAUTHORIZED_FLOW&quot;,
+  &quot;triggered_at&quot;: 1796880000.0
+}</code></pre>
+<p><code>protective_stop</code> 表示软件层“请求停止”的操作名，不声明已经实现 ISO 定义的安全保护停止；具体停止类别由现场安全设计决定。<code>triggered_at</code> 是 Unix 时间，网关应记录并检查异常时钟，但不能因为一个已知锁定请求较旧，就在重启后拒绝继续保持停止。</p>
+<p>同一事件对所有资产使用同一个 <code>request_id</code>，重复请求和重启后重发均保持编号不变。幂等键必须使用 <strong>(<code>asset_id</code>, <code>request_id</code>)</strong>，不能只用请求编号，否则可能只停止第一台设备。</p>
+<h3>确认</h3>
+<p>成功接收返回 HTTP <code>200</code> 和最多 4096 字节的 JSON：</p>
+<pre><code>{
+  &quot;request_id&quot;: &quot;39ab3ded-1cc1-470c-b9dc-58bd8e76cd38&quot;,
+  &quot;asset_id&quot;: &quot;abb-cell-01&quot;,
+  &quot;accepted&quot;: true
+}</code></pre>
+<p>只有 <code>accepted</code> 是 JSON 布尔值 <code>true</code>、设备编号与请求编号全部匹配时，客户端才记录确认。204、202、错误编号、字符串 <code>&quot;true&quot;</code>、超长响应和无效 JSON 均视为失败。客户端会按目标独立重试。</p>
+<p><code>accepted=true</code> 只证明网关按协议接受了停止需求。网关至少应在请求已验证、目标有效且停止需求已锁存/提交后确认；真实停止要通过独立安全反馈确认。本客户端没有物理停稳验证能力。</p>
+<h3>网关必须实现的约束</h3>
+<ul>
+<li>验证 TLS、令牌和目标授权；只向配置好的控制器输出固定的停止功能。</li>
+<li>同一幂等键可重复提交，保持停止，绝不能把重复请求解释成切换状态、复位或重新启动。</li>
+<li>将软件停止需求持久化或转换到经验证的安全系统锁定，重启不能自行解除停止。</li>
+<li>令牌至少 32 个可打印 ASCII 字符，使用安全随机生成并按安全域隔离。令牌不出现在 URL 或日志中。</li>
+<li>网关网络、设备通讯或输出异常必须被独立安全设计检测。</li>
+<li>不对外暴露启动、任意寄存器写入、脚本执行等通用能力。</li>
+<li>对记录、速率、授权范围和现场复位提供可审计机制。</li>
+</ul>
+<h3>时间、故障和失联</h3>
+<p>默认监测轮询为 100 ms，网关单次套接字超时为 2 秒，失败后默认 1 秒重试。这些数字不是全链路响应上限。文件 I/O、排队、DNS、TLS、逐次读取、操作系统调度、传感器延迟及控制器动作均可能延长响应；慢速响应或系统挂起还可能突破常规预期。</p>
+<p>客户端为每个目标使用独立工作线程，单一网关迟迟未响应时其他目标仍能提交请求，但不能据此宣称硬实时性。网关不可达时请求无法送到，因此须有独立于 ArmGuard 的安全看门狗。<strong>本项目没有发送持续的“允许运行”心跳，也没有实现安全通信协议；只依靠本接口无法检测“健康期间监测器突然死亡”。</strong></p>
+<p>建议现场安全系统通过经评估的独立健康链路监控：监测主机、采集链路、网关、控制器与危险附属设备。任何超时后的处置都必须符合工位风险评估，不能简单等同于给机械臂断电。</p>
+<p>生产状态反馈、看门狗和复位应由独立安全系统负责。网络层的普通 HTTPS、HMAC 和日志仅提供信息安全措施，不构成功能安全认证。</p></section>
+<section id="deploy"><div class="eyebrow">部署与隔离</div><h2>部署与网络隔离</h2>
+<h3>推荐拓扑</h3>
+<p>工程站 → 工业防火墙/路由网关 → 机器人 VLAN。可信传感器从隔离的镜像口或授权日志源采集，监测器和停止网关部署在受控管理区。安全 PLC 和物理急停回路独立保留。</p>
+<p>所有需要控制的流量必须经过策略执行点。同 VLAN 的设备、第二张网卡、无线/蜂窝模块、维护笔记本和未经管理的交换路径可能绕过路由网关。网关不能保护不经过它的数据链路。</p>
+<h3>生成白名单</h3>
+<p>先改好 <code>network.ot_interface</code>、网段和 <code>allowed_flows</code>，再生成文件：</p>
+<pre><code>python -m armguard --config config/site.toml firewall --output runtime/gateway.nft</code></pre>
+<p>此命令只写文件，不调用系统防火墙，不修改路由，不需要管理员权限。生成的规则使用 <code>table inet armguard</code>、只检查通过指定 OT 接口的转发流量，默认丢弃该路径未列出的流量，并在 OT 路径上丢弃 IPv6。</p>
+<p>每条允许的连接都定义源网段、目的网段、TCP/UDP 和目的端口，回包按反向地址、源端口及 conntrack 的 established 状态放行。没有全局“所有 established/related 都放行”的规则，旧的非白名单连接也不会因此继续获准。</p>
+<h3>现场审核与部署</h3>
+<p>以下仅供有授权的现场管理员在隔离网关操作：</p>
+<pre><code>sudo nft --check --file runtime/gateway.nft</code></pre>
+<p>语法检查通过后，仍需检查现有 nftables/iptables 链、NAT、网桥、conntrack、接口方向、路由转发与其他安全设备。生成文件不会 <code>flush ruleset</code>，也不会覆盖已有同名表；同名表更新必须由管理员设计原子替换方案。</p>
+<p>首次部署/后续更新都应具备本地控制台、变更窗口、原规则备份和验证过的回滚方案。准备完成后才能按现场审批流程加载规则。项目不提供自动加载脚本。</p>
+<p>适用范围与限制：</p>
+<ul>
+<li>模板针对有专用 OT 接口的 Linux <strong>路由 IPv4 网关</strong>；不是交换机 ACL、透明二层网桥或 Windows 防火墙通用规则。</li>
+<li><code>forward</code> 默认策略保留其他接口转发，仅对 OT 接口进入严格链；应由现场规则控制其他区域。</li>
+<li>模板不管理网关本机的 <code>input/output</code>，停止网关若运行在同一主机，需另外配置主机访问控制。</li>
+<li>机器人 VLAN 内的二层流量、ARP、同交换网段、网关本机流量不由此转发链完整覆盖；需要 VLAN 隔离、交换机 ACL、端口安全等措施。</li>
+<li>示例不开放 DNS、NTP、DHCP、广播发现或 ICMP。应按实际架构审批增加；缺少 PMTU ICMP 等可能影响网络可用性。</li>
+<li>白名单无法判断允许来源是否已被攻陷，也不会检查合法端口里的恶意工业协议指令。</li>
+<li>nftables 日志与 ArmGuard 并不自动连通；需可信采集器转换为签名事件，或使用 IDS 监测。</li>
+<li>没有部署规则时，运行 Python 监测器不会阻止其他机器访问机器人。</li>
+</ul>
+<h3>Linux 服务</h3>
+<p>仓库中的 <code>deploy/armguard.service</code> 是需修改的模板：</p>
+<ol>
+<li>建立独立 <code>armguard</code> 账户；将源码放到 <code>/opt/armguard</code> 并设为只读。</li>
+<li>将现场配置放到 <code>/etc/armguard/site.toml</code>；把所有运行路径改为 <code>/var/lib/armguard/...</code> 的绝对路径。</li>
+<li>将受保护环境变量放到 <code>/etc/armguard/secrets.env</code>，由 root 持有，权限设为 <code>0600</code>。</li>
+<li>让可信采集器按需要写入事件目录，限制其他账户读取密钥或修改状态。</li>
+<li>离线完成 <code>init</code>、现场检查、<code>reset-latch</code>；随后才按现场流程安装并启用服务。</li>
+<li>监测服务重启会保留锁定，并重新发送同一停止请求；服务自动重启不能替代安全看门狗。</li>
+</ol>
+<p>模板没有配置 systemd watchdog，也不会把服务存活状态等同于采集和控制器健康。停止服务可能通过 SIGTERM 直接结束程序；现场必须依赖独立安全链路处理，不能只依赖 Ctrl+C 的尽力停止请求。</p>
+<h3>Windows 运行</h3>
+<p>Windows 支持模拟、配置检查、事件桥接、监测和 HTTPS 请求。使用普通权限账户运行；不要让监测器拥有防火墙管理、域管理或机器人启动权限。生产常驻方式需由现场运维设置可靠服务，并独立检测进程丢失。</p>
+<p>本项目不修改 Windows Defender Firewall。主机防火墙也无法自动隔离其他电脑到机器人的网络通信；网络隔离应落实到机器人流量必经的工业网关或受管交换机。</p>
+<h3>权限、日志和维护</h3>
+<p>配置和执行文件必须由受控管理员维护。状态、事件及审计保存在本地磁盘并执行 <code>fsync</code>；这不等于抵抗恶意本机管理员、存储回滚或硬件故障。应另行配置只增写日志存储、远程留存、磁盘空间监测和备份。</p>
+<p>状态文件的单实例锁按路径生效；不要通过复制配置和路径别名绕过它。不同实例必须使用独立路径和密钥。本版本不自动轮换事件/审计文件，运行中替换或截断事件文件会触发锁定；请在批准的维护窗口停止采集与监测、保全日志后处理。</p></section>
+<section id="threats"><div class="eyebrow">威胁与限制</div><h2>威胁模型与限制</h2>
+<p>本项目提供可运行的监测和停止需求编排，不提供安全认证或“绝不被入侵”的承诺。当前状态为原型/集成参考，不能直接充当量产工位的唯一保护。</p>
+<h3>信任前提</h3>
+<p>监测主机的操作系统、程序、配置、密钥、状态目录与时钟处于可信管理下。可信传感器只监测相应工作站，且能够发现自己的采集故障。工业网络流量经过受控网关。现场停止网关严格校验权限并正确映射到目标。最终安全功能由经过设计验证的独立安全系统承担。</p>
+<p>如果监测主机或传感器已被攻陷，攻击者可能修改规则、伪造健康心跳、窃取密钥、删除记录或阻止请求；本软件无法对自身失陷提供可信证明。</p>
+<h3>防御能力</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>威胁 / 故障</th>
+<th>当前应对</th>
+<th>剩余限制</th>
+</tr></thead><tbody>
+<tr><td>非白名单网络来源/端口</td><td>网关规则阻断；可信连接事件触发锁定</td><td>绕过网关或同 VLAN 流量需要其他隔离措施</td></tr>
+<tr><td>被 IDS 规则识别的攻击</td><td>严重度满足条件则请求全部目标停止</td><td>依赖规则质量、日志延迟与完整采集</td></tr>
+<tr><td>连续认证失败/扫描</td><td>滑动窗口阈值</td><td>低速或分布式攻击可能低于阈值</td></tr>
+<tr><td>未签名/篡改事件</td><td>HMAC 校验拒绝</td><td>共享密钥泄露后可伪造任意传感器事件</td></tr>
+<tr><td>事件重放</td><td>时间窗口和持久化递增序号</td><td>本机状态回滚不在防护范围内</td></tr>
+<tr><td>数据源失联</td><td>各传感器心跳超时后锁定</td><td>收到假健康心跳时无法证明链路正常</td></tr>
+<tr><td>程序文件变化</td><td>指定文件 SHA-256 基线检查</td><td>只覆盖本机显式配置文件；攻击者可改程序时不能自保</td></tr>
+<tr><td>停止请求失败</td><td>资产独立并发、固定编号重试</td><td>网络断开/网关失效时无法送达</td></tr>
+<tr><td>监测器重启</td><td>保留锁定、重发同一请求</td><td>健康态进程死亡要由独立看门狗发现</td></tr>
+<tr><td>状态/审计写入故障</td><td>内存锁定并尽力请求停止</td><td>断电后数据持久性仍受硬件和文件系统影响</td></tr>
+<tr><td>伪造事件造成停线</td><td>无效事件只拒绝，不直接停机</td><td>有效事件被淹没仍会超时停机，可用性攻击不能完全消除</td></tr>
+</tbody></table></div>
+<p>本版本所有传感器共用一个安全域密钥；<code>sensor_id</code> 不是相互隔离的密钥身份。一个传感器泄露就会影响整个域。需要不同信任边界时，应使用独立实例和密钥；不应把互不信任的多个工厂共用一个配置。HMAC 不能加密事件，也不提供不可否认性。</p>
+<h3>当前未实现</h3>
+<ul>
+<li>厂商原生实机停机驱动、机械臂固件加固或漏洞修复。</li>
+<li>硬实时调度、经认证的安全通信、双通道安全输出或功能安全 PLC。</li>
+<li>自动确认机械停稳、制动效果、工装保持力、能量隔离与人员安全。</li>
+<li>完整深度工业协议分析、流量自动抓取、交换机自动管理或透明入侵防御。</li>
+<li>未知漏洞、被允许工程站的恶意合法指令、离线 USB 和物理接入的全面检测。</li>
+<li>主机防篡改、密钥轮换管理、不可篡改审计、集中 SOC、自动补丁管理。</li>
+<li>IPv6 白名单与二层交换 ACL；生成规则只在指定 OT 转发路径丢弃 IPv6。</li>
+<li>安全看门狗运行许可心跳、自动网络隔离、自动下发系统防火墙。</li>
+</ul>
+<h3>拒绝服务与误报</h3>
+<p>攻击者可能把链路打断、填满日志或让传感器丢包，从而触发保守停止。这是可用性和安全需求之间必须由工位风险评估决定的权衡。程序拒绝无效事件并限速记录拒绝日志，但不能抵御无限磁盘、CPU 或网络资源消耗。事件和审计文件不自动轮换，需监控容量。</p>
+<p>采集数据必须只覆盖本安全域。认证失败阈值、扫描阈值和 IDS 告警应先在真实正常工况中评估，防止合法维护活动触发停止。连接统计只保存进程启动后的滑动窗口，重启不会恢复历史统计；安全不能依赖这些阈值作为唯一机制。</p>
+<h3>响应时间</h3>
+<p>本软件收到有效事件后尽快锁定和提交请求，不存在可保证的“立即停止”。总时间由事件产生、传输/落盘、轮询、验证、请求传输、安全控制和机械减速等组成。文件完整性默认 1 秒检查一次，心跳默认 5 秒超时，Suricata 流日志可能延迟到流结束，DNS 和网络行为可能超过常规超时预期。</p>
+<p>不得把模拟运行耗时或 Python 轮询间隔当作设备停止时间。现场需要以最大负载、速度、工装和危险能源进行测量，由合格人员决定停止策略。意外直接断电可能导致机械臂下坠、失去保持力或工件掉落，应采用经风险评估确定的安全状态。</p>
+<h3>标准与责任</h3>
+<p>工业网络分区、最小权限和变更流程可参考 IEC 62443；机器人和安全控制设计可参考适用的 ISO 10218、ISO 13849、IEC 62061、IEC 60204-1 等标准的当前有效版本及当地法规。本项目没有完成这些标准的合规评估，引用标准不表示已获得认证。</p></section>
+<section id="acceptance"><div class="eyebrow">现场验收</div><h2>现场验收记录模板</h2>
+<p>本模板供设备厂商、集成商、信息安全与现场安全负责人填写。仓库自动测试和离线演示不能代替现场验收。所有项目默认“未验证”。</p>
+<h3>设备与安全域</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>项目</th>
+<th>现场填写</th>
+</tr></thead><tbody>
+<tr><td>工作站 / 地点 / 责任人</td><td>待填写</td></tr>
+<tr><td>品牌 / 机械臂型号 / 控制器型号</td><td>待填写</td></tr>
+<tr><td>固件 / 软件 / 安全选件</td><td>待填写</td></tr>
+<tr><td>末端执行器 / 变位机 / 附属轴 / 气动液压设备</td><td>待填写</td></tr>
+<tr><td><code>asset_id</code> 与真实设备映射</td><td>待填写</td></tr>
+<tr><td>安全回路 / 控制器接口 / 停止类别</td><td>待填写</td></tr>
+<tr><td>风险评估编号 / 厂商手册版本</td><td>待填写</td></tr>
+<tr><td>源码版本 / 配置摘要 / 网关版本</td><td>待填写</td></tr>
+<tr><td>独立看门狗与超时设定</td><td>待填写</td></tr>
+<tr><td>验证人员 / 日期 / 复核人员</td><td>待填写</td></tr>
+</tbody></table></div>
+<h3>功能检查</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>检查项目</th>
+<th>合格依据</th>
+<th>结果 / 证据</th>
+</tr></thead><tbody>
+<tr><td>正常业务白名单</td><td>正常生产、维护和时间同步按审批规则可用</td><td>未验证</td></tr>
+<tr><td>非白名单路径</td><td>测试网授权连接被阻断，无旁路</td><td>未验证</td></tr>
+<tr><td>IPv6 / 第二网卡 / 同 VLAN</td><td>所有未批准路径被隔离或有记录控制</td><td>未验证</td></tr>
+<tr><td>IDS 严重告警</td><td>可信测试事件触发对应工位停止需求</td><td>未验证</td></tr>
+<tr><td>认证失败/扫描</td><td>阈值与正常业务匹配，无不合理误报</td><td>未验证</td></tr>
+<tr><td>签名错误/事件重放</td><td>拒绝、审计、不刷新心跳</td><td>未验证</td></tr>
+<tr><td>数据源停止/镜像中断</td><td>在设定时间内发现，并进入批准安全状态</td><td>未验证</td></tr>
+<tr><td>网关离线/拒绝/超时</td><td>请求重试；独立看门狗完成失联处置</td><td>未验证</td></tr>
+<tr><td>主机进程死亡/断电</td><td>独立系统检测并安全处置</td><td>未验证</td></tr>
+<tr><td>磁盘满/状态损坏</td><td>锁定保留；记录并验证实际停止</td><td>未验证</td></tr>
+<tr><td>网关重复请求</td><td>同一设备和编号保持停止，不切换或复位</td><td>未验证</td></tr>
+<tr><td>多设备同事件</td><td>所有目标收到请求，无跨资产错误去重</td><td>未验证</td></tr>
+<tr><td>网关与监测器重启</td><td>停止锁定保留，不自动恢复运动</td><td>未验证</td></tr>
+<tr><td>HTTPS 证书/令牌失败</td><td>不接受请求/确认，告警且保持安全策略</td><td>未验证</td></tr>
+<tr><td>物理停止反馈</td><td>独立信号验证停稳与制动，不以 HTTP 200 代替</td><td>未验证</td></tr>
+<tr><td>最大速度/负载/最坏工况</td><td>测得停止时间、距离和危险区域，满足风险评估</td><td>未验证</td></tr>
+<tr><td>工装与附属设备</td><td>停止过程中保持力、重力轴和工件安全</td><td>未验证</td></tr>
+<tr><td>人工复位与重启</td><td>软件解锁不能自动启动；人员确认按厂商流程</td><td>未验证</td></tr>
+<tr><td>日志、备份和密钥保护</td><td>证据可保全、权限正确、容量监控有效</td><td>未验证</td></tr>
+<tr><td>变更回滚与恢复演练</td><td>可在受控条件恢复规则与配置</td><td>未验证</td></tr>
+</tbody></table></div>
+<h3>测量记录</h3>
+<p>记录事件产生时间、监测接收时间、网关接收时间、安全输出变化时间、机械停稳时间和最大停止距离。报告应包含计时方法与误差、重复次数、负载、速度、工装、环境及异常情况。不能只以软件日志之间的时间差推算机器人安全距离。</p>
+<p>只有现场安全负责人根据风险评估确认完整系统符合要求后，才能投入实际生产。发现新型号、固件、网关驱动、网络拓扑或安全参数变化时，需要重新评估相应验证范围。</p></section>
+<section id="checks"><div class="eyebrow">本地验证记录</div><h2>本地验证记录</h2>
+<p>验证日期：2026-12-10（Asia/Shanghai）。版本：0.1.0。</p>
+<h3>已执行</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>项目</th>
+<th>环境 / 方法</th>
+<th>结果</th>
+</tr></thead><tbody>
+<tr><td>自动测试</td><td>Windows / Python 3.12.14，<code>python -m unittest discover -s tests -v</code></td><td>50 项通过</td></tr>
+<tr><td>配置校验</td><td><code>python -m armguard validate</code></td><td>通过，3 个模拟目标</td></tr>
+<tr><td>离线演示</td><td><code>python -m armguard demo</code></td><td>白名单保持正常、异常锁定、3 个模拟确认、重启保留锁定</td></tr>
+<tr><td>CLI 多进程</td><td>实际启动监测器和事件生产者</td><td>签名事件经本地日志到达监测器并触发全部模拟目标</td></tr>
+<tr><td>EVE 桥接集成</td><td>模拟新鲜 stats 与 alert 文件，实际启动桥接/监测进程</td><td>健康心跳与告警链路通过</td></tr>
+<tr><td>心跳丢失</td><td>实际监测进程和短测试超时</td><td>锁定并获得模拟确认</td></tr>
+<tr><td>故障处理</td><td>单元测试注入状态、审计、请求故障</td><td>锁定、保留副本、失败重试、同编号重发通过</td></tr>
+<tr><td>并发目标</td><td>三个独立发送工作线程的行为测试</td><td>一个目标等待时其他目标可提交</td></tr>
+<tr><td>网关确认</td><td>模拟 HTTP 响应</td><td>检查请求编号、设备编号、布尔确认及拒绝重定向</td></tr>
+<tr><td>Python wheel</td><td>隔离虚拟环境构建与安装</td><td><code>armguard_ot-0.1.0-py3-none-any.whl</code> 构建安装成功</td></tr>
+<tr><td>安装入口</td><td>安装后执行 <code>armguard --help</code> 与 <code>pip check</code></td><td>通过，无缺失依赖</td></tr>
+<tr><td>防火墙策略生成</td><td><code>python -m armguard firewall --output deploy/gateway.example.nft</code></td><td>成功生成，未加载系统</td></tr>
+<tr><td>Windows 双击入口</td><td>通过 <code>cmd.exe</code> 执行模拟演示脚本</td><td>退出码 0，中文路径正确</td></tr>
+<tr><td>说明书链接</td><td>检查 13 份 Markdown 和 10 个 HTML 章节</td><td>所有本地链接及章节锚点存在</td></tr>
+</tbody></table></div>
+<p>测试仅使用临时目录、随机测试密钥、模拟设备与模拟 EVE。没有向真实机器人发送请求。</p>
+<h3>未执行</h3>
+<ul>
+<li>真实川崎、发那科、ABB 以及其他品牌的控制器通信和停机。</li>
+<li>真实 HTTPS/TLS 网关、现场 CA、身份权限及设备输出的端到端验证。</li>
+<li>Linux nftables <code>--check</code> 和内核加载：当前电脑没有可用的 nftables / Linux 环境。</li>
+<li>实际工业网络的吞吐量、镜像丢包、IDS 告警质量和响应时间。</li>
+<li>主机失效/断电后独立安全看门狗的实际动作。</li>
+<li>安全回路、机械停止时间/距离、最大负载与工装保持力、功能安全认证。</li>
+<li>GitHub 远程仓库创建、上传和在线 CI；仓库包含对应工作流模板。</li>
+<li>Python 3.11 / 3.13 和 Linux 的实际本地运行；它们配置在 GitHub CI 矩阵中。</li>
+</ul>
+<p>本记录不能当作实机安全验收证书。真实工位上线请填写 <a href="#acceptance">现场验收</a>。</p></section>
+<section id="publish"><div class="eyebrow">GitHub 发布</div><h2>GitHub 发布指南</h2>
+<p>交付目录已按源码仓库组织，包含许可证、文档、测试和 CI。它没有自动创建或上传 GitHub 远程仓库，也没有使用任何账号令牌。</p>
+<h3>发布前</h3>
+<pre><code>python -m unittest discover -s tests -v
+python -m armguard validate
+python -m armguard demo
+git status --short
+git diff --cached --stat</code></pre>
+<p>确认没有密钥、CA 私钥、现场地址、生产事件、设备凭据和个人信息。默认忽略 <code>runtime/</code>、<code>secrets/</code>、<code>config/site.toml</code>、<code>*.key</code>、<code>*.pem</code> 和 <code>*.token</code>；忽略规则不能阻止有意使用 <code>git add -f</code>，也不能撤回已经公开的凭据。</p>
+<p>本项目以 <code>0.1.0</code> 原型发布，发布描述必须保留：模拟已验证；真实控制器、网络策略实机、功能安全认证与停止距离尚未验证。不要宣传“所有品牌已支持”或“100% 防入侵”。</p>
+<h3>创建并推送仓库</h3>
+<p>推荐 GitHub 仓库名 <code>armguard-ot</code>，描述：<code>工业机器人网络白名单、可信事件监测与锁定停机请求（默认模拟，多品牌网关集成）</code>。在 GitHub 创建空仓库后使用：</p>
+<pre><code>git init -b main
+git add .
+git commit -m &quot;Initial ArmGuard OT defensive monitoring project&quot;
+git remote add origin https://github.com/YOUR_ACCOUNT/armguard-ot.git
+git push -u origin main</code></pre>
+<p>若已交付 <code>.git</code> 本地仓库，不必重复初始化。若尚未配置提交身份，请使用自己的姓名和邮箱设置后再提交；不要把示例账号当作真实地址。</p>
+<p>推送后检查 GitHub Actions。工作流配置 Windows/Linux 和 Python 3.11/3.12/3.13；是否在 GitHub 实际通过，以远程运行结果为准。建议启用分支保护与私密漏洞报告，在公开发布前进行独立代码审查。</p>
+<h3>本地源码发布包</h3>
+<p>交付目录的 <code>发布包/</code> 内包含源码 ZIP、wheel 和 SHA-256 校验清单。源码 ZIP 不包含运行日志、密钥、虚拟环境或 <code>.git</code> 历史，可用作本地备份或 GitHub release 附件。解压后仍应按本指南初始化自己的仓库。</p>
+<p>更新文档和版本后，先重新生成说明书，再复核并暂存公开文件，最后打包：</p>
+<pre><code>python scripts/build_manual.py
+git add .
+python scripts/release.py</code></pre>
+<p>脚本仅收集 Git 索引中的路径，并额外拒绝常见机密路径；仍需人工检查内容本身。若要附带更新后的 wheel，先重新构建到 <code>runtime/wheels/</code>。<code>发布包/</code> 被 Git 忽略，避免二进制产物递归进入源码包。</p>
+<h3>发布版本</h3>
+<p>当前版本变更见 <code>CHANGELOG.md</code>。根据实际测试结果整理 release notes，再创建标签：</p>
+<pre><code>git tag v0.1.0
+git push origin v0.1.0</code></pre>
+<p>GitHub 会提供标签对应的源码下载。若需要 wheel / sdist，可在隔离虚拟环境安装构建工具后运行：</p>
+<pre><code>python -m pip install build
+python -m build</code></pre>
+<p>发布 Python wheel 不等于机器人现场产品交付。真实网关、安全回路、设备配置与现场测试记录应按组织流程单独管理，且不要公开敏感现场配置。</p></section>
+<section id="references"><div class="eyebrow">参考资料</div><h2>官方参考资料</h2>
+<p>以下资料于 2026-12-10 查阅，仅为架构与接口格式参考，不表示本项目已通过标准认证或机器人厂商验证。现场应查阅与实际控制器、固件和安全选件匹配的正式手册。</p>
+<div class="table-wrap"><table><thead><tr>
+<th>来源</th>
+<th>用途</th>
+</tr></thead><tbody>
+<tr><td><a href="https://csrc.nist.gov/pubs/sp/800/82/r3/final">NIST SP 800-82 Rev. 3，OT Security</a></td><td>OT 安全需要同时考虑性能、可靠性和物理安全；本项目采用分区与分层防御思路。</td></tr>
+<tr><td><a href="https://csrc.nist.gov/Projects/operational-technology-security/publications">NIST OT publications</a></td><td>查阅版本状态；本项目不把修订草案当作已完成的合规认证。</td></tr>
+<tr><td><a href="https://www.cisa.gov/sites/default/files/2023-01/NCCIC_ICS-CERT_Defense_in_Depth_2016_S508C.pdf">CISA ICS Defense in Depth</a></td><td>工控纵深防御和分区隔离参考。</td></tr>
+<tr><td><a href="https://docs.suricata.io/en/latest/output/eve/eve-json-output.html">Suricata EVE JSON Output</a></td><td>EVE 的告警、流和 stats 输出；现场需核对所装版本。</td></tr>
+<tr><td><a href="https://docs.suricata.io/en/latest/output/eve/eve-json-format.html">Suricata EVE JSON Format</a></td><td>事件字段与格式参考；测试使用相应的模拟记录。</td></tr>
+<tr><td><a href="https://www.universal-robots.com/manuals/EN/HTML/SW5_26/Content/prod-CB5/cb_safety_i_o.htm">Universal Robots Safety I/O</a></td><td>安全输入、风险评估、急停与防护停止区别的厂商示例。</td></tr>
+<tr><td><a href="https://www.universal-robots.com/articles/ur/application-installation/connecting-an-emergency-stop-device-vs-a-safeguard-protective-device/">Universal Robots Emergency vs Safeguard Stop</a></td><td>说明不同停止功能不能无条件互换，不可把任意普通网络命令当安全急停。</td></tr>
+</tbody></table></div>
+<p>本仓库引用的是设计原则和数据格式，没有复制厂商驱动或专有控制程序。未验证所有品牌、所有控制器和所有型号的具体停止功能。</p></section></main></div>
+<footer>本页面不依赖外部脚本、字体或网络资源。可在浏览器中使用打印功能保存为 PDF。</footer></body></html>
